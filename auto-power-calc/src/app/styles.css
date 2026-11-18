@@ -30,6 +30,7 @@ a {
 }
 
 .main-grid {
+  position: relative;
   width: 402px;
   height: 870px;
   display: flex;
@@ -176,6 +177,34 @@ a {
   margin: 0;
 }
 
+/* Лайки и «Удалить» внизу карточки, как в лаб. 1 */
+.like-delete {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.btn-like {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  font-size: 12px;
+  border: 1px solid #ED1D24;
+  border-radius: 50%;
+}
+
+.btn-delete {
+  width: auto;
+  font-weight: normal;
+  border-radius: 24px;
+  padding: 8px 14px;
+}
+
 /* Лента */
 .feed-area {
   position: relative;
@@ -287,6 +316,41 @@ a {
 
 .tab-btn.disabled {
   opacity: 0.4;
+}
+
+/* «Выход» — кнопка, а не ссылка */
+button.tab-btn {
+  border: none;
+  background: none;
+}
+
+/* Добавление и Вход */
+.add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.add-preview {
+  height: 150px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.add-btn {
+  width: 100%;
+}
+
+/* Анимация загрузки: слой поверх всего «телефона» перехватывает клики */
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.5);
 }
 
 .home-indicator {

@@ -1,23 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
+import { useAppDispatch, useAppSelector } from '../../app/store'
+import { deleteDevice, fetchDevices } from '../../entities/device/model/devicesSlice'
 import { DeviceCard } from '../../entities/device/ui/DeviceCard'
-import { getPublishedDevices } from '../../entities/device/model/mock'
-import type { Device } from '../../entities/device/model/types'
-import { POWER_LIMIT_MAX, POWER_LIMIT_MIN, PowerFilter } from '../../features/PowerFilter/PowerFilter'
+import { PowerFilter } from '../../features/PowerFilter/PowerFilter'
+import { setPowerMax, setPowerMin } from '../../features/PowerFilter/filterSlice'
 
 export function GridPage() {
-  const [powerMin, setPowerMin] = useState(POWER_LIMIT_MIN)
-  const [powerMax, setPowerMax] = useState(POWER_LIMIT_MAX)
-  const [devices, setDevices] = useState<Device[]>([])
+  const dispatch = useAppDispatch()
+  const { powerMin, powerMax } = useAppSelector((state) => state.filter)
+  const devices = useAppSelector((state) => state.devices.list)
+  const isAuth = useAppSelector((state) => state.auth.username !== null)
 
+  // фильтр из store уходит в запрос к бэкенду (power_min / power_max)
   useEffect(() => {
-    getPublishedDevices().then((data) => setDevices(data))
-  }, [])
-
-  const handleSearch = () => {
-    getPublishedDevices().then((data) =>
-      setDevices(data.filter((device) => device.power >= powerMin && device.power <= powerMax)),
-    )
-  }
+    dispatch(fetchDevices())
+  }, [dispatch])
 
   return (
     <div className="content-area">
@@ -25,13 +22,17 @@ export function GridPage() {
       <PowerFilter
         powerMin={powerMin}
         powerMax={powerMax}
-        setPowerMin={setPowerMin}
-        setPowerMax={setPowerMax}
-        onSubmit={handleSearch}
+        setPowerMin={(value) => dispatch(setPowerMin(value))}
+        setPowerMax={(value) => dispatch(setPowerMax(value))}
+        onSubmit={() => dispatch(fetchDevices())}
       />
       <div className="cards">
         {devices.map((device) => (
-          <DeviceCard key={device.id} device={device} />
+          <DeviceCard
+            key={device.id_device}
+            device={device}
+            onDelete={isAuth && device.is_creator ? () => dispatch(deleteDevice(device.id_device)) : undefined}
+          />
         ))}
       </div>
     </div>

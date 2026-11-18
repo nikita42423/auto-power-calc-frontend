@@ -1,35 +1,36 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { getPublishedDevices } from '../../entities/device/model/mock'
-import type { Device } from '../../entities/device/model/types'
+import { useEffect } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useAppDispatch, useAppSelector } from '../../app/store'
+import { fetchFeed, likeDevice } from '../../entities/device/model/devicesSlice'
+import { s3 } from '../../shared/api'
 import defaultVideo from '../../shared/assets/default.mp4'
 
 export function FeedPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const [device, setDevice] = useState<Device | null>(null)
-  const [nextId, setNextId] = useState<number | null>(null)
+  const dispatch = useAppDispatch()
+  const device = useAppSelector((state) => state.devices.feed)
+  const isAuth = useAppSelector((state) => state.auth.username !== null)
 
   useEffect(() => {
-    getPublishedDevices().then((published) => {
-      const current = id === undefined ? published[0] : published.find((d) => d.id === Number(id))
-
-      if (!current) {
-        navigate('/grid')
-        return
-      }
-
-      const index = published.indexOf(current)
-      setDevice(current)
-      setNextId(published[(index + 1) % published.length].id)
-    })
-  }, [id, navigate])
+    // нет такой опубликованной услуги — переходим на «Плитку»
+    dispatch(fetchFeed({ id: id === undefined ? undefined : Number(id) }))
+      .unwrap()
+      .catch(() => navigate('/grid'))
+  }, [id, dispatch, navigate])
 
   if (!device) {
     return <div className="content-area" />
   }
 
-  const videoSrc = device.video_url || defaultVideo
+  const handleNext = () =>
+    dispatch(fetchFeed({ id: device.id_device, next: true }))
+      .unwrap()
+      .then((next) => navigate(`/feed/${next.id_device}`))
+
+  const handleLike = () => dispatch(likeDevice({ id: device.id_device, like: device.is_liked ? 0 : 1 }))
+
+  const videoSrc = device.video_url ? s3(device.video_url) : defaultVideo
 
   return (
     <div className="content-area feed-area">
@@ -41,13 +42,15 @@ export function FeedPage() {
             Сопротивление {device.resistance} Ом
           </p>
           <div className="like-next">
-            <span className="btn-like-next">
-              👍<br />
-              {device.likes.length}
-            </span>
-            <Link to={`/feed/${nextId}`} className="btn-like-next">
+            {/* лайк доступен только пользователю, гость видит только число */}
+            <button type="button" className="btn-like-next" disabled={!isAuth} onClick={handleLike}>
+              {device.is_liked ? '❤️' : '👍'}
+              <br />
+              {device.like_count}
+            </button>
+            <button type="button" className="btn-like-next" onClick={handleNext}>
               ➜
-            </Link>
+            </button>
           </div>
         </div>
         <div className="description-text">

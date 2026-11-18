@@ -2,7 +2,7 @@ import type { Device } from './types'
 
 export const DEVICES_MOCK: Device[] = [
   {
-    id: 1,
+    id_device: 1,
     name: 'Автомобильная коаксиальная акустическая система',
     power: 170,
     resistance: 4,
@@ -10,11 +10,11 @@ export const DEVICES_MOCK: Device[] = [
     image_url: '',
     video_url: '',
     real_url: 'https://ural-auto.ru/catalog/dinamiki/russkiy-zvuk/ak-47-2/',
-    likes: ['u3', 'u4', 'u5', 'u6', 'u7', 'u8'],
+    like_count: 6,
     status: 'удален',
   },
   {
-    id: 2,
+    id_device: 2,
     name: 'Автомобильная широкополосная акустическая система',
     power: 60,
     resistance: 4,
@@ -22,11 +22,11 @@ export const DEVICES_MOCK: Device[] = [
     image_url: '',
     video_url: '',
     real_url: 'https://ural-auto.ru/catalog/dinamiki/standart/shirokopolosnaya-akusticheskaya-sistema-ural-as-m130-molot/',
-    likes: ['u8', 'u9', 'u10'],
+    like_count: 3,
     status: 'опубликован',
   },
   {
-    id: 3,
+    id_device: 3,
     name: 'Автомобильная мультимедийная система',
     power: 25,
     resistance: 4,
@@ -34,11 +34,11 @@ export const DEVICES_MOCK: Device[] = [
     image_url: '',
     video_url: '',
     real_url: 'https://ural-auto.ru/catalog/golovnie/avtomobilnaya-multimediynaya-sistema-ural-ams-shtorm-91/',
-    likes: ['u1', 'u5', 'u6', 'u7', 'u8', 'u9', 'u10'],
+    like_count: 7,
     status: 'опубликован',
   },
   {
-    id: 4,
+    id_device: 4,
     name: 'Автомобильное головное устройство (автомагнитола)',
     power: 25,
     resistance: 4,
@@ -46,11 +46,11 @@ export const DEVICES_MOCK: Device[] = [
     image_url: '',
     video_url: '',
     real_url: 'https://ural-auto.ru/catalog/golovnie/golovnoe-ustrojstvo-avtomagnitola-ural-molot-ars-mt-221s/',
-    likes: ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8', 'u9', 'u10'],
+    like_count: 10,
     status: 'опубликован',
   },
   {
-    id: 5,
+    id_device: 5,
     name: 'Автомобильная 4-х полосная коаксиальная акустическая система',
     power: 200,
     resistance: 4,
@@ -58,11 +58,11 @@ export const DEVICES_MOCK: Device[] = [
     image_url: '',
     video_url: '',
     real_url: 'https://ural-auto.ru/catalog/dinamiki/standart/4-kh-polosnaya-koaksialnaya-akusticheskaya-sistema-ural-klassik-as-k6947/',
-    likes: [],
+    like_count: 0,
     status: 'черновик',
   },
   {
-    id: 6,
+    id_device: 6,
     name: 'Пылесос',
     power: 75,
     resistance: 2,
@@ -70,11 +70,11 @@ export const DEVICES_MOCK: Device[] = [
     image_url: '',
     video_url: '',
     real_url: 'https://ural-auto.ru/catalog/avtoelektronika/avtomobilnye-pylesosy/pylesos-ural-smerch-5000/',
-    likes: ['u1'],
+    like_count: 1,
     status: 'опубликован',
   },
   {
-    id: 7,
+    id_device: 7,
     name: 'Автомобильный активный сабвуфер',
     power: 550,
     resistance: 4,
@@ -82,11 +82,11 @@ export const DEVICES_MOCK: Device[] = [
     image_url: '',
     video_url: '',
     real_url: 'https://ural-auto.ru/catalog/subwoofers/active-sub/as-u12a-kombo/',
-    likes: ['u1', 'u8', 'u9', 'u10'],
+    like_count: 4,
     status: 'удален',
   },
   {
-    id: 8,
+    id_device: 8,
     name: 'Автомобильный сабвуфер',
     power: 1500,
     resistance: 4,
@@ -94,11 +94,11 @@ export const DEVICES_MOCK: Device[] = [
     image_url: '',
     video_url: '',
     real_url: 'https://ural-auto.ru/catalog/subwoofers/passive-sub/patriot-12-grom/',
-    likes: ['u1', 'u2', 'u3', 'u6', 'u7', 'u8', 'u9', 'u10'],
+    like_count: 8,
     status: 'опубликован',
   },
   {
-    id: 9,
+    id_device: 9,
     name: 'Автомобильная высокочастотная акустическая система',
     power: 160,
     resistance: 4,
@@ -106,10 +106,22 @@ export const DEVICES_MOCK: Device[] = [
     image_url: 'https://ural-auto.ru/upload/resize_cache/iblock/c2e/800_800_1/a65v7rbrft0yt9mpubzqnvwsl1ftzqv6.webp',
     video_url: '',
     real_url: 'https://ural-auto.ru/catalog/dinamiki/gromko/ultimatum-as-ut50/',
-    likes: [],
+    like_count: 0,
     status: 'черновик',
   },
 ]
 
-export const getPublishedDevices = (): Promise<Device[]> =>
-  Promise.resolve(DEVICES_MOCK.filter((device) => device.status === 'опубликован'))
+// Запасные данные для гостя, когда бэкенд недоступен: та же логика, что у GET /api/devices и /api/devices/feed
+const published = () => DEVICES_MOCK.filter((device) => device.status === 'опубликован')
+
+export const getMockDevices = (powerMin: number, powerMax: number): Device[] =>
+  published().filter((device) => device.power >= powerMin && device.power <= powerMax)
+
+export const getMockFeed = (id?: number, next = false): Device => {
+  const pub = published()
+  let index = id === undefined ? 0 : pub.findIndex((device) => device.id_device === id)
+  if (index < 0) throw new Error('Устройство не найдено')
+  if (next) index = (index + 1) % pub.length
+  return pub[index]
+}
+
