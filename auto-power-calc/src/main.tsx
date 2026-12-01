@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { Provider } from 'react-redux'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
+import { registerSW } from 'virtual:pwa-register'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './app/styles.css'
 import { App } from './app/App'
@@ -25,7 +26,7 @@ const router = createBrowserRouter([
       { path: 'login', element: <LoginPage /> },
     ],
   },
-])
+], { basename: "/auto-power-calc-frontend" })
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
@@ -34,3 +35,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </Provider>
   </React.StrictMode>,
 )
+
+// PWA: регистрируем Service Worker (кеширование для оффлайн-режима)
+if ('serviceWorker' in navigator) {
+  registerSW()
+}

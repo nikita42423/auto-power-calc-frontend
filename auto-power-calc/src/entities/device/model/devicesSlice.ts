@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice, isFulfilled, isPending, isRejected } from '@reduxjs/toolkit'
 import { isAxiosError } from 'axios'
 import { api } from '../../../shared/api'
-import { getMockDevices, getMockFeed } from './mock'
+import { getMockDevices, getMockFeed, DEVICES_MOCK } from './mock'
 import type { Device } from './types'
 
 interface ThunkState {
@@ -9,10 +9,13 @@ interface ThunkState {
   filter: { powerMin: number; powerMax: number }
 }
 
+const IS_MOCK = import.meta.env.VITE_MOCK === 'true' || window.location.hostname.endsWith('github.io')
+
 const backendDown = (e: unknown) => isAxiosError(e) && (!e.response || e.response.status >= 500)
 
 export const fetchDevices = createAsyncThunk('devices/fetchDevices', async (_: void, { getState }) => {
   const { auth, filter } = getState() as ThunkState
+  if (IS_MOCK) return getMockDevices(filter.powerMin, filter.powerMax)
   try {
     const { data } = await api.api.getDevicesApiDevicesGet({ power_min: filter.powerMin, power_max: filter.powerMax })
     return data as Device[]
@@ -26,6 +29,7 @@ export const fetchFeed = createAsyncThunk(
   'devices/fetchFeed',
   async ({ id, next = false }: { id?: number; next?: boolean }, { getState }) => {
     const { auth } = getState() as ThunkState
+    if (IS_MOCK) return getMockFeed(id, next)
     try {
       const { data } = await api.api.getFeedApiDevicesFeedGet({ id_device: id, next })
       return data as Device
@@ -63,6 +67,10 @@ export const deleteDevice = createAsyncThunk('devices/deleteDevice', async (id: 
 })
 
 export const likeDevice = createAsyncThunk('devices/likeDevice', async ({ id, like }: { id: number; like: number }) => {
+  if (IS_MOCK) {
+    const device = DEVICES_MOCK.find((d) => d.id_device === id)
+    return { like_count: (device?.like_count ?? 0) + like, is_liked: like > 0 ? 1 : 0 }
+  }
   const { data } = await api.api.likeDeviceApiDevicesIdDeviceLikesPost(id, { like })
   return data as { like_count: number; is_liked: number }
 })

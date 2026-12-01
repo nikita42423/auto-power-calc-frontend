@@ -31,8 +31,8 @@ a {
 
 .main-grid {
   position: relative;
-  width: 402px;
-  height: 870px;
+  width: min(402px, 100vw);
+  height: min(870px, 100dvh);
   display: flex;
   flex-direction: column;
   background-color: white;
@@ -131,7 +131,7 @@ a {
 
 .cards {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   overflow-y: auto;
   scrollbar-width: none;
   padding-block: 10px;
@@ -326,6 +326,9 @@ button.tab-btn {
 
 /* Добавление и Вход */
 .add-form {
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -366,4 +369,38 @@ button.tab-btn {
   height: 5px;
   background-color: black;
   border-radius: 3px;
+}
+
+@media (max-width: 480px) {
+  .main-grid {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  .card-head {
+    height: 84px;
+  }
+
+  .card-image {
+    height: 64px;
+  }
+}
+
+@media (max-width: 360px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 768px) {
+  .main-grid {
+    width: 700px;
+    height: min(870px, 94vh);
+  }
+
+  .tab-nav {
+    max-width: 480px;
+    margin-inline: auto;
+  }
 }
