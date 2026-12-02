@@ -307,7 +307,6 @@ a {
   background-color: rgba(237, 29, 36, 0.2);
 }
 
-/* NavLink сам добавляет класс active на текущей странице */
 .tab-nav .tab-btn.active {
   font-weight: bold;
   color: #ED1D24;
@@ -318,13 +317,11 @@ a {
   opacity: 0.4;
 }
 
-/* «Выход» — кнопка, а не ссылка */
 button.tab-btn {
   border: none;
   background: none;
 }
 
-/* Добавление и Вход */
 .add-form {
   width: 100%;
   max-width: 480px;
@@ -345,7 +342,6 @@ button.tab-btn {
   width: 100%;
 }
 
-/* Анимация загрузки: слой поверх всего «телефона» перехватывает клики */
 .loading-overlay {
   position: absolute;
   inset: 0;
@@ -376,14 +372,6 @@ button.tab-btn {
     width: 100vw;
     height: 100dvh;
     border-radius: 0;
-  }
-
-  .card-head {
-    height: 84px;
-  }
-
-  .card-image {
-    height: 64px;
   }
 }
 
